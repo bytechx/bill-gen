@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ByTechX - Professional Freelance Bill Generator</title>
+    <meta name="description" content="Generate professional, tax-free freelance invoices for website and app development projects. Powered by ByTechX.">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Main Stylesheet -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Admin Login Overlay -->
+    <div class="login-overlay" id="login-overlay" style="display: flex;">
+        <div class="login-card">
+            <div class="login-header">
+                <img src="logo.jpg" alt="ByTechX" class="login-logo">
+                <h2>Admin Login</h2>
+                <p>Access the ByTechX Freelance Dashboard</p>
+            </div>
+            <form id="login-form">
+                <div class="form-group" style="margin-bottom: 1.25rem; position: relative;">
+                    <label for="login-email" style="display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 0.5rem; color: #cbd5e1; text-align: left;">Email Address</label>
+                    <div class="input-wrapper" style="position: relative;">
+                        <i class="fa-solid fa-envelope input-icon" style="position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: #94a3b8; pointer-events: none; z-index: 2;"></i>
+                        <input type="email" id="login-email" required placeholder="admin@example.com" style="width: 100%; padding: 0.75rem 1rem 0.75rem 2.5rem; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 10px; color: #ffffff; outline: none; box-sizing: border-box;">
+                    </div>
+                </div>
+                <div class="form-group" style="margin-bottom: 1.25rem; position: relative;">
+                    <label for="login-password" style="display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 0.5rem; color: #cbd5e1; text-align: left;">Password</label>
+                    <div class="input-wrapper" style="position: relative;">
+                        <i class="fa-solid fa-lock input-icon" style="position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: #94a3b8; pointer-events: none; z-index: 2;"></i>
+                        <input type="password" id="login-password" required placeholder="••••••••" style="width: 100%; padding: 0.75rem 2.5rem 0.75rem 2.5rem; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 10px; color: #ffffff; outline: none; box-sizing: border-box;">
+                        <i class="fa-solid fa-eye toggle-password-icon" id="toggle-login-password" style="position: absolute; right: 14px; top: 50%; transform: translateY(-50%); color: #94a3b8; cursor: pointer; z-index: 3;"></i>
+                    </div>
+                </div>
+                <div id="login-error-msg" class="login-error-msg" style="display: none; background: rgba(239, 68, 68, 0.15); border: 1px solid rgba(239, 68, 68, 0.3); color: #f87171; padding: 0.75rem; border-radius: 8px; font-size: 0.85rem; margin-bottom: 1.25rem; text-align: center;"></div>
+                <button type="submit" class="login-submit-btn">
+                    <i class="fa-solid fa-right-to-bracket"></i> Authenticate
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <header class="main-header no-print">
+        <div class="header-container">
+            <div class="logo-area">
+                <img src="logo.jpg" alt="ByTechX Logo" class="logo-img">
+                <div class="logo-text">
+                    <h1>ByTechX</h1>
+                    <span>BEYOND TECHNOLOGY EXPERIENCE</span>
+                </div>
+            </div>
+            <nav class="header-actions">
+                <button id="theme-toggle-btn" class="icon-btn" title="Toggle Dark/Light Mode" aria-label="Toggle Theme">
+                    <i class="fa-solid fa-moon"></i>
+                </button>
+                <a href="#saved-invoices-section" class="nav-link-btn">
+                    <i class="fa-solid fa-history"></i> History
+                </a>
+                <button id="logout-btn" class="nav-link-btn danger" style="display: none; margin-left: 0.5rem;" title="Admin Logout">
+                    <i class="fa-solid fa-right-from-bracket"></i> Logout
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <main class="app-container">
+        <!-- Dashboard Statistics (Visible on screen, hidden in print) -->
+        <section class="dashboard-stats no-print" id="stats-section">
+            <div class="stat-card">
+                <div class="stat-icon bg-gradient-blue"><i class="fa-solid fa-indian-rupee-sign"></i></div>
+                <div class="stat-details">
+                    <span class="stat-label">Total Invoiced</span>
+                    <h3 id="stat-total-invoiced">₹0.00</h3>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon bg-gradient-purple"><i class="fa-solid fa-file-invoice-dollar"></i></div>
+                <div class="stat-details">
+                    <span class="stat-label">Invoices Issued</span>
+                    <h3 id="stat-invoice-count">0</h3>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon bg-gradient-green"><i class="fa-solid fa-wallet"></i></div>
+                <div class="stat-details">
+                    <span class="stat-label">Received Payments</span>
+                    <h3 id="stat-received-payments">₹0.00</h3>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon bg-gradient-orange"><i class="fa-solid fa-clock"></i></div>
+                <div class="stat-details">
+                    <span class="stat-label">Pending / Drafts</span>
+                    <h3 id="stat-pending-payments">₹0.00</h3>
+                </div>
+            </div>
+        </section>
+
+        <!-- Mobile Tabs Switcher (Visible only on mobile) -->
+        <div class="mobile-tabs no-print">
+            <button type="button" class="tab-btn active" data-tab="editor">
+                <i class="fa-solid fa-pen-to-square"></i> Edit Details
+            </button>
+            <button type="button" class="tab-btn" data-tab="preview">
+                <i class="fa-solid fa-eye"></i> Live Preview
+            </button>
+        </div>
+
+        <!-- Main Workspace: Form Editor (Left) & Live Preview (Right) -->
+        <div class="workspace-grid">
+            
+            <!-- Editor Form Container -->
+            <section class="editor-section no-print" id="invoice-editor-form">
+                <div class="section-title-bar">
+                    <h2><i class="fa-solid fa-pen-to-square"></i> Invoice Details</h2>
+                    <button type="button" id="reset-form-btn" class="text-btn danger-hover"><i class="fa-solid fa-rotate-left"></i> Reset Form</button>
+                </div>
+                
+                <form id="invoice-generator-form">
+                    
+                    <!-- Section: Meta Details -->
+                    <div class="form-group-row">
+                        <div class="form-group col-6">
+                            <label for="invoice-number">Invoice Number</label>
+                            <div class="input-wrapper">
+                                <i class="fa-solid fa-hashtag input-icon"></i>
+                                <input type="text" id="invoice-number" required placeholder="BTX-2026-001">
+                            </div>
+                        </div>
+                        <div class="form-group col-6">
+                            <label for="project-name">Project Name</label>
+                            <div class="input-wrapper">
+                                <i class="fa-solid fa-laptop-code input-icon"></i>
+                                <input type="text" id="project-name" required placeholder="E-commerce App Suite">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-group-row">
+                        <div class="form-group col-4">
+                            <label for="issue-date">Issue Date</label>
+                            <div class="input-wrapper">
+                                <i class="fa-regular fa-calendar input-icon"></i>
+                                <input type="date" id="issue-date" required>
+                            </div>
+                        </div>
+                        <div class="form-group col-4">
+                            <label for="due-date">Due Date</label>
+                            <div class="input-wrapper">
+                                <i class="fa-regular fa-calendar-check input-icon"></i>
+                                <input type="date" id="due-date" required>
+                            </div>
+                        </div>
+                        <div class="form-group col-4">
+                            <label for="invoice-status">Payment Status</label>
+                            <div class="input-wrapper">
+                                <i class="fa-solid fa-credit-card input-icon"></i>
+                                <select id="invoice-status">
+                                    <option value="Sent" selected>Pending Payment (To Pay)</option>
+                                    <option value="Paid">Already Paid</option>
+                                    <option value="Unpaid">Unpaid / Overdue</option>
+                                </select>
+                            </div>
+                            <div class="checkbox-wrapper" style="margin-top: 0.5rem; display: flex; align-items: center; gap: 0.4rem;">
+                                <input type="checkbox" id="show-status-stamp" checked style="width: auto; margin: 0; cursor: pointer;">
+                                <label for="show-status-stamp" style="margin: 0; cursor: pointer; font-size: 0.75rem; font-weight: 500; color: var(--text-secondary);">Show status stamp</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Section: Freelancer Info (ByTechX Details) -->
+                    <div class="collapsible-card">
+                        <div class="card-header">
+                            <h3><i class="fa-solid fa-user-tie"></i> Freelancer Details (ByTechX)</h3>
+                        </div>
+                        <div class="card-body">
+                            <div class="form-group">
+                                <label for="sender-name">Freelancer / Company Name</label>
+                                <input type="text" id="sender-name" value="ByTechX" required>
+                            </div>
+                            <div class="form-group-row">
+                                <div class="form-group col-6">
+                                    <label for="sender-email">Email Address</label>
+                                    <input type="email" id="sender-email" value="billing@bytechx.com" required>
+                                </div>
+                                <div class="form-group col-6">
+                                    <label for="sender-phone">Phone Number</label>
+                                    <input type="tel" id="sender-phone" value="+91 80 4912 3456">
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label for="sender-address">Address</label>
+                                <textarea id="sender-address" rows="2" placeholder="Bangalore, Karnataka, India">ByTechX Headquarters, 4th Floor, Phase II, Electronic City, Bangalore, KA - 560100</textarea>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Section: Client Details -->
+                    <div class="collapsible-card">
+                        <div class="card-header">
+                            <h3><i class="fa-solid fa-briefcase"></i> Client Details</h3>
+                        </div>
+                        <div class="card-body">
+                            <div class="form-group">
+                                <label for="client-name">Client / Company Name</label>
+                                <input type="text" id="client-name" placeholder="Acme Corporation Ltd." required>
+                            </div>
+                            <div class="form-group-row">
+                                <div class="form-group col-6">
+                                    <label for="client-email">Client Email Address</label>
+                                    <input type="email" id="client-email" placeholder="billing@acme.com">
+                                </div>
+                                <div class="form-group col-6">
+                                    <label for="client-phone">Client Phone Number</label>
+                                    <input type="tel" id="client-phone" placeholder="+91 87654 32109">
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label for="client-address">Client Billing Address</label>
+                                <textarea id="client-address" rows="2" placeholder="Enter client business address..."></textarea>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Section: Dynamic Billable Items -->
+                    <div class="collapsible-card">
+                        <div class="card-header">
+                            <h3><i class="fa-solid fa-list-check"></i> Billable Items</h3>
+                        </div>
+                        <div class="card-body">
+                            <!-- Preset helper buttons for quick invoice generation -->
+                            <div class="presets-container">
+                                <span class="presets-title">Quick Add Preset:</span>
+                                <div class="preset-buttons">
+                                    <button type="button" class="preset-btn" data-preset="web-dev">Web Dev</button>
+                                    <button type="button" class="preset-btn" data-preset="app-dev">App Dev</button>
+                                    <button type="button" class="preset-btn" data-preset="ui-ux">UI/UX Design</button>
+                                    <button type="button" class="preset-btn" data-preset="api-int">API Config</button>
+                                    <button type="button" class="preset-btn" data-preset="maintenance">Maintenance</button>
+                                </div>
+                            </div>
+
+                            <!-- Dynamic Items List -->
+                            <div class="item-headers no-print">
+                                <span class="header-desc">Description</span>
+                                <span class="header-cat">Category</span>
+                                <span class="header-qty">Qty/Hrs</span>
+                                <span class="header-rate">Rate</span>
+                                <span class="header-total">Amount</span>
+                                <span class="header-action"></span>
+                            </div>
+                            <div id="invoice-items-container">
+                                <!-- Dynamic rows are injected here by app.js -->
+                            </div>
+
+                            <button type="button" id="add-item-btn" class="action-btn secondary-btn width-full">
+                                <i class="fa-solid fa-plus"></i> Add Item Line
+                            </button>
+                        </div>
+                    </div>
+
+
+
+                    <!-- Section: Payments, Discounts, Notes & Currency -->
+                    <div class="collapsible-card">
+                        <div class="card-header">
+                            <h3><i class="fa-solid fa-hand-holding-dollar"></i> Adjustments & Payments</h3>
+                        </div>
+                        <div class="card-body">
+                            <div class="form-group-row">
+                                <div class="form-group col-4">
+                                    <label for="currency-select">Currency Symbol</label>
+                                    <select id="currency-select">
+                                        <option value="₹" selected>INR (₹)</option>
+                                        <option value="$">USD ($)</option>
+                                        <option value="€">EUR (€)</option>
+                                        <option value="£">GBP (£)</option>
+                                    </select>
+                                </div>
+                                <div class="form-group col-4">
+                                    <label for="discount-value">Discount Amount</label>
+                                    <input type="number" id="discount-value" min="0" placeholder="0" value="0">
+                                </div>
+                                <div class="form-group col-4">
+                                    <label for="discount-type">Discount Type</label>
+                                    <select id="discount-type">
+                                        <option value="flat">Flat Value</option>
+                                        <option value="percent">Percentage (%)</option>
+                                    </select>
+                                </div>
+                            </div>
+                            
+                            <div class="form-group-row">
+                                <div class="form-group col-6">
+                                    <label for="payment-method-select">Payment Method</label>
+                                    <div class="input-wrapper">
+                                        <i class="fa-solid fa-credit-card input-icon"></i>
+                                        <select id="payment-method-select">
+                                            <option value="bank" selected>Through BANK</option>
+                                            <option value="upi">Through UPI apps</option>
+                                            <option value="hand">By Hand</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="form-group col-6">
+                                    <label for="payment-date">Payment Date</label>
+                                    <div class="input-wrapper">
+                                        <i class="fa-solid fa-calendar-check input-icon"></i>
+                                        <input type="date" id="payment-date">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Bank Fields Group -->
+                            <div id="bank-fields-group">
+                                <div class="form-group-row">
+                                    <div class="form-group col-6">
+                                        <label for="bank-name">Client's Bank Name</label>
+                                        <input type="text" id="bank-name" placeholder="Client's bank name..." value="State Bank of India">
+                                    </div>
+                                    <div class="form-group col-6">
+                                        <label for="bank-account">Client's Account Number</label>
+                                        <input type="text" id="bank-account" placeholder="Enter client's account number..." value="38290291929">
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label for="bank-ifsc">Client's IFSC Code</label>
+                                    <input type="text" id="bank-ifsc" placeholder="Client's IFSC code..." value="SBIN0001044">
+                                </div>
+                            </div>
+
+                            <!-- UPI Fields Group -->
+                            <div id="upi-fields-group" style="display: none;">
+                                <div class="form-group-row">
+                                    <div class="form-group col-6">
+                                        <label for="payment-upi-app">Client's UPI App Name</label>
+                                        <input type="text" id="payment-upi-app" placeholder="e.g. PhonePe, GPay, Paytm" value="PhonePe">
+                                    </div>
+                                    <div class="form-group col-6">
+                                        <label for="payment-upi">Client's UPI ID</label>
+                                        <input type="text" id="payment-upi" placeholder="client@upi" value="milton@okaxis">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="terms-conditions">Terms & Conditions</label>
+                                <textarea id="terms-conditions" rows="3">1. This is a freelance service invoice (Tax exempt/No GST applied).
+2. Payment is due within 15 days of invoice date.
+3. Please mention the invoice number as reference in bank transfers.</textarea>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Generate Actions -->
+                    <div class="action-buttons-group">
+                        <button type="submit" id="save-invoice-btn" class="action-btn primary-btn flex-1">
+                            <i class="fa-solid fa-floppy-disk"></i> Save Invoice
+                        </button>
+                        <button type="button" id="print-invoice-btn" class="action-btn accent-btn flex-1">
+                            <i class="fa-solid fa-print"></i> Print / Save PDF
+                        </button>
+                    </div>
+
+                </form>
+            </section>
+            
+            <!-- Live Preview Container (Will look like an A4 page) -->
+            <section class="preview-section" id="invoice-preview-container">
+                <div class="preview-header no-print">
+                    <span><i class="fa-solid fa-eye"></i> Live Invoice PDF Preview</span>
+                    <button type="button" id="print-preview-top-btn" class="text-btn print-icon-btn"><i class="fa-solid fa-file-pdf"></i> Download PDF</button>
+                </div>
+                
+                <!-- A4 Simulated Paper Structure -->
+                <div class="a4-paper" id="invoice-print-area">
+                    <!-- Status stamp (Paid / Pending) -->
+                    <div class="status-stamp" id="prev-status-stamp">PAID</div>
+                    <!-- Invoice Header (MILTON details + Title) -->
+                    <div class="invoice-header">
+                        <div class="invoice-company-details">
+                            <img src="logo.jpg" alt="ByTechX Logo" class="invoice-logo-img">
+                            <div class="sender-info">
+                                <h2 id="prev-sender-name">ByTechX</h2>
+                                <p id="prev-sender-email">billing@bytechx.com</p>
+                                <p id="prev-sender-phone">+91 80 4912 3456</p>
+                                <p id="prev-sender-address">ByTechX Headquarters, 4th Floor, Phase II, Electronic City, Bangalore, KA - 560100</p>
+                            </div>
+                        </div>
+                        <div class="invoice-title-meta">
+                            <h1>INVOICE</h1>
+                            <div class="meta-tag-value">
+                                <span class="meta-tag">INVOICE NO:</span>
+                                <span class="meta-value font-bold" id="prev-invoice-number">BTX-2026-001</span>
+                            </div>
+                            <div class="meta-tag-value">
+                                <span class="meta-tag">DATE:</span>
+                                <span class="meta-value" id="prev-issue-date">04-07-2026</span>
+                            </div>
+                            <div class="meta-tag-value" id="prev-due-date-container">
+                                <span class="meta-tag">DUE DATE:</span>
+                                <span class="meta-value" id="prev-due-date">19-07-2026</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <hr class="divider">
+
+                    <!-- Bill To vs Project Info -->
+                    <div class="invoice-billing-grid">
+                        <div class="billing-col">
+                            <span class="invoice-section-heading">BILL TO</span>
+                            <h3 id="prev-client-name">Acme Corporation Ltd.</h3>
+                            <p id="prev-client-address" class="whitespace-pre">Enter client business address...</p>
+                            <p id="prev-client-email">billing@acme.com</p>
+                            <p id="prev-client-phone">+91 87654 32109</p>
+                        </div>
+                        <div class="project-col text-right">
+                            <span class="invoice-section-heading">PROJECT & DETAILS</span>
+                            <h3 id="prev-project-name">E-commerce App Suite</h3>
+                            <div class="tax-exemption-badge">
+                                <i class="fa-solid fa-shield-halved"></i> Freelancing Services (GST Free)
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Billable Items Table -->
+                    <div class="invoice-items-table-wrapper">
+                        <table class="invoice-table">
+                            <thead>
+                                <tr>
+                                    <th class="col-number">#</th>
+                                    <th class="col-description">Description</th>
+                                    <th class="col-category">Category</th>
+                                    <th class="col-qty text-right">Qty/Hrs</th>
+                                    <th class="col-rate text-right">Rate</th>
+                                    <th class="col-total text-right">Amount</th>
+                                </tr>
+                            </thead>
+                            <tbody id="prev-invoice-table-body">
+                                <!-- Filled programmatically by app.js -->
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Totals and Payment Box -->
+                    <div class="invoice-summary-grid">
+                        <!-- Left Side: Payment instructions & GST Declaration -->
+                        <div class="payment-info-box">
+                            <span class="invoice-section-heading">DETAILS OF PAYMENT METHOD</span>
+                            <table class="payment-details-table" id="prev-payment-details-table">
+                                <!-- Populated dynamically based on selected payment method -->
+                            </table>
+                            <div class="freelance-gst-note">
+                                <strong>Declaration:</strong> As a freelance service provider, this invoice is issued without GST charging (under threshold tax exemption rules for freelance services).
+                            </div>
+                        </div>
+                        
+                        <!-- Right Side: Totals calculation -->
+                        <div class="totals-box">
+                            <div class="total-row">
+                                <span>Subtotal:</span>
+                                <span id="prev-subtotal">₹0.00</span>
+                            </div>
+                            <div class="total-row discount-row text-success" id="prev-discount-container">
+                                <span>Discount (<span id="prev-discount-rate">0%</span>):</span>
+                                <span id="prev-discount">-₹0.00</span>
+                            </div>
+                            <div class="total-row grand-total-row">
+                                <span>Grand Total:</span>
+                                <span id="prev-grand-total">₹0.00</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Notes & Signature Footer -->
+                    <div class="invoice-footer-grid">
+                        <div class="terms-notes-box">
+                            <span class="invoice-section-heading">TERMS & NOTES</span>
+                            <p id="prev-terms-conditions" class="whitespace-pre">1. This is a freelance service invoice (Tax exempt/No GST applied).
+2. Payment is due within 15 days of invoice date.
+3. Please mention the invoice number as reference in bank transfers.</p>
+                        </div>
+                        <div class="signature-box text-right">
+                             <span class="invoice-section-heading" id="prev-signature-name">BYTECHX</span>
+                             <!-- Commented Seal code as requested
+                             <div class="seal-box">
+                                 <div class="company-seal-svg-container">
+                                     <svg viewBox="0 0 100 100" class="company-seal-svg">
+                                         <circle cx="50" cy="50" r="47" class="seal-svg-outer" />
+                                         <circle cx="50" cy="50" r="45" class="seal-svg-outer-thin" />
+                                         <circle cx="50" cy="50" r="39" class="seal-svg-inner-dashed" />
+                                         <text x="50" y="46" text-anchor="middle" class="seal-svg-center-name" id="seal-center-name">ByTechX</text>
+                                         <text x="50" y="64" text-anchor="middle" class="seal-svg-center-est">EST 2026</text>
+                                     </svg>
+                                 </div>
+                             </div>
+                             -->
+                             <div class="signature-line"></div>
+                             <span class="signature-label">Authorized Signature</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- Bills Spreadsheet & Database Manager Section -->
+        <section class="saved-invoices-section no-print" id="saved-invoices-section">
+            <div class="section-title-bar">
+                <h2><i class="fa-solid fa-table"></i> Bills Spreadsheet & Database Manager</h2>
+                <div class="history-actions">
+                    <button type="button" id="export-backup-btn" class="text-btn" title="Export Invoices to JSON Backup"><i class="fa-solid fa-file-export"></i> Export Backup</button>
+                    <button type="button" id="import-backup-btn" class="text-btn" title="Import Invoices from JSON Backup"><i class="fa-solid fa-file-import"></i> Import Backup</button>
+                    <input type="file" id="import-file-input" style="display: none;" accept=".json">
+                </div>
+            </div>
+
+            <!-- Google Sheets Integration Settings Panel -->
+            <div class="google-sheets-sync-panel">
+                <div class="sync-panel-header" style="border-bottom: none; padding-bottom: 0; margin-bottom: 0; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem;">
+                    <div style="display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap;">
+                        <h3><i class="fa-brands fa-google-drive"></i> Google Sheets Cloud Sync</h3>
+                        <span class="sync-status-badge status-connected" id="sync-status-badge">Connected</span>
+                    </div>
+                    <div class="sync-actions-group" style="margin-top: 0;">
+                        <button type="button" id="test-sync-btn" class="spreadsheet-btn secondary-btn" title="Send a test row to verify connection">
+                            <i class="fa-solid fa-plug"></i> Test Connection
+                        </button>
+                        <button type="button" id="sync-all-history-btn" class="spreadsheet-btn accent-btn" title="Sync all local invoices to Google Sheet">
+                            <i class="fa-solid fa-cloud-arrow-up"></i> Sync All History
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Spreadsheet Sub-Header with filters and exports -->
+            <div class="spreadsheet-bar">
+                <!-- Search Box -->
+                <div class="spreadsheet-search">
+                    <i class="fa-solid fa-magnifying-glass search-icon"></i>
+                    <input type="text" id="spreadsheet-search-input" placeholder="Search Invoice #, Project, or Client...">
+                </div>
+
+                <!-- Date Range Filters -->
+                <div class="spreadsheet-date-filters">
+                    <div class="date-input-group">
+                        <label for="filter-start-date">From:</label>
+                        <input type="date" id="filter-start-date">
+                    </div>
+                    <div class="date-input-group">
+                        <label for="filter-end-date">To:</label>
+                        <input type="date" id="filter-end-date">
+                    </div>
+                    <button type="button" id="clear-filters-btn" class="text-btn danger-hover" title="Reset Filters"><i class="fa-solid fa-circle-xmark"></i> Clear</button>
+                </div>
+
+                <!-- Export Spreadsheet buttons -->
+                <div class="spreadsheet-exports">
+                    <button type="button" id="export-csv-summary-btn" class="spreadsheet-btn accent-btn" title="Export Invoices (Summary) to CSV Spreadsheet">
+                        <i class="fa-solid fa-file-csv"></i> Export Summary CSV
+                    </button>
+                    <button type="button" id="export-csv-items-btn" class="spreadsheet-btn primary-btn" title="Export All Bill Line Items to CSV Spreadsheet">
+                        <i class="fa-solid fa-list-check"></i> Export Items CSV
+                    </button>
+                </div>
+            </div>
+
+            <!-- Spreadsheet Tab Filters -->
+            <div class="spreadsheet-tabs-row">
+                <div class="spreadsheet-tabs">
+                    <button type="button" class="sheet-tab active" data-status="All">
+                        All Bills <span class="tab-badge" id="badge-all">0</span>
+                    </button>
+                    <button type="button" class="sheet-tab" data-status="Paid">
+                        Paid <span class="tab-badge badge-paid-color" id="badge-paid">0</span>
+                    </button>
+                    <button type="button" class="sheet-tab" data-status="Sent">
+                        Pending <span class="tab-badge badge-pending-color" id="badge-pending">0</span>
+                    </button>
+                    <button type="button" class="sheet-tab" data-status="Unpaid">
+                        Overdue <span class="tab-badge badge-overdue-color" id="badge-overdue">0</span>
+                    </button>
+                </div>
+            </div>
+            
+            <div class="history-table-wrapper spreadsheet-table-wrapper">
+                <table class="history-table spreadsheet-table" id="invoices-history-table">
+                    <thead>
+                        <tr>
+                            <th class="sortable" data-sort="invoiceNumber">Invoice # <i class="fa-solid fa-sort"></i></th>
+                            <th class="sortable" data-sort="projectName">Project Name <i class="fa-solid fa-sort"></i></th>
+                            <th class="sortable" data-sort="issueDate">Issue Date <i class="fa-solid fa-sort"></i></th>
+                            <th class="sortable" data-sort="dueDate">Due Date <i class="fa-solid fa-sort"></i></th>
+                            <th class="sortable" data-sort="status">Payment Status <i class="fa-solid fa-sort"></i></th>
+                            <th class="sortable" data-sort="clientName">Client Company Name <i class="fa-solid fa-sort"></i></th>
+                            <th class="sortable" data-sort="clientEmail">Client Email <i class="fa-solid fa-sort"></i></th>
+                            <th class="sortable" data-sort="clientPhone">Client Phone <i class="fa-solid fa-sort"></i></th>
+                            <th class="sortable" data-sort="paymentMethod">Payment Method <i class="fa-solid fa-sort"></i></th>
+                            <th class="sortable" data-sort="paymentDate">Payment Date <i class="fa-solid fa-sort"></i></th>
+                            <th class="sortable text-right" data-sort="grandTotal">Total Amount Received <i class="fa-solid fa-sort"></i></th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="history-table-body">
+                        <!-- Loaded from localStorage in app.js -->
+                        <tr>
+                            <td colspan="12" class="text-center text-muted py-4">No saved invoices found. Create one above to save here!</td>
+                        </tr>
+                    </tbody>
+                    <tfoot id="spreadsheet-tfoot" style="display: none;">
+                        <tr class="tfoot-totals-row">
+                            <td colspan="10" class="text-right font-bold">Filtered Spreadsheet Totals:</td>
+                            <td id="spreadsheet-filtered-total" class="font-bold text-right text-primary-color" style="font-size: 0.95rem;">₹0.00</td>
+                            <td></td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <footer class="main-footer no-print">
+        <p>&copy; 2026 ByTechX Studios. All Rights Reserved. Custom Build Freelancer Tool.</p>
+    </footer>
+
+    <!-- App Logic script -->
+    <script src="app.js"></script>
+</body>
+</html>
